@@ -6,6 +6,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.security.Principal;
@@ -61,7 +63,7 @@ public class BookmarkController {
             return ResponseEntity.badRequest().build();
         }
 
-        //This one is self explanatory
+        //Find the userId corresponding to the given username
         String sql = "SELECT id FROM users WHERE username = ?";
 
         List<Long> userIds = jdbc.query(
@@ -91,5 +93,45 @@ public class BookmarkController {
         }
 
         return ResponseEntity.ok().build();
+    }
+
+    //Method for handling DELETE requests to remove a bookmark
+    @DeleteMapping ("/api/bookmarks/{markerId}")
+    public ResponseEntity<Void> deleteBookmark(@PathVariable String markerId, Principal principal) {
+
+        if (principal == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        //Make sure the marker is valid
+        if (markerId == null ||
+                markerId.isBlank() ||
+                markerId.length() > 255) {
+
+            return ResponseEntity.badRequest().build();
+        }
+
+        //Find the userId corresponding to the given username
+        String sql = "SELECT id FROM users WHERE username = ?";
+
+        List<Long> userIds = jdbc.query(
+            sql,
+            (row, rowNumber) -> row.getLong("id"),
+            principal.getName()
+        );
+
+        if (userIds.isEmpty()) {
+            return ResponseEntity.status(401).build();
+        }
+
+        long userId = userIds.get(0);
+
+        // Delete the bookmark belonging to this user and marker
+        String deleteSql =
+            "DELETE FROM saved_bookmarks WHERE user_id = ? AND marker_id = ?";
+
+        jdbc.update(deleteSql, userId, markerId);
+
+        return ResponseEntity.noContent().build();
     }
 }
