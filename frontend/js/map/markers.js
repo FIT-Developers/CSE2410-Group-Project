@@ -197,7 +197,7 @@ function renderClassPills(titleData) {
         Block.className = 'cls-pill';
 
         Block.innerHTML = `
-            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500;">
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500; cursor:default;">
                 <div style="width: 8px; height: 8px; background-color: ${cls.color}; border-radius: 50%; margin-left:6px "></div>
                 <span>${cls.name}</span>
             </div>
@@ -212,7 +212,7 @@ function renderClassPills(titleData) {
         Block.className = 'cls-pill';
 
         Block.innerHTML = `
-            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 8px; font-variation-settings: 'wght' 500;">
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 8px; font-variation-settings: 'wght' 500; cursor:default;">
                 <span>+${filteredCls.length - 3}</span>
             </div>
         `;
