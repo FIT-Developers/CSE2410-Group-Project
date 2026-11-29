@@ -85,9 +85,6 @@ async function addClass(name, day, start, end, loc, room, color) {
         body: JSON.stringify(classData)
     });
     
-
-
-
   
 }
 
