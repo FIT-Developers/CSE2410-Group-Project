@@ -205,14 +205,14 @@ function renderClassPills(titleData) {
 
         container.appendChild(Block);
     });
-    if (filteredCls.length() > 3) {
+    if (filteredCls.length > 3) {
         const container = document.querySelector('.class-pills');
         const Block = document.createElement('div');
 
         Block.className = 'cls-pill';
 
         Block.innerHTML = `
-            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500;">
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 8px; font-variation-settings: 'wght' 500;">
                 <span>+${filteredCls.length - 3}</span>
             </div>
         `;

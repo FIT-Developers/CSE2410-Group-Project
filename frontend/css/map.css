@@ -92,6 +92,9 @@ body {
     gap: 8px;
     padding: 10px 15px 10px 9px;
     font-size: 1.2rem;
+    font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400 !important;
+    font-variation-settings: "wght" 500;
     cursor: pointer;
     border-radius: 40px;
     border: 0px
