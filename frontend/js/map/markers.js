@@ -73,7 +73,6 @@ function marker_Popup(marker, titleData, typeData, img1, img2, web, color, icon,
 }
 
 
-
 function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, id) {
 
         // Removes all the active markers class 
@@ -102,6 +101,8 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
 
         document.getElementById('img-1').src = img1;
         document.getElementById('img-2').src = img2;
+
+        renderClassPills(titleData, color);
 
         // Checks
         console.log("Marker data obtained successfully at: " + marker.getLatLng());
@@ -178,7 +179,47 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
         });
 }
 
+function renderClassPills(titleData) {
+    document.querySelectorAll('.cls-pill').forEach(el => el.remove());
 
+    const classes = JSON.parse(localStorage.getItem('myClasses')) || [];
+
+    if (classes == null) return;
+    
+    let filteredCls = classes.filter(function(cls) {
+        return cls.loc == titleData;
+    });
+
+    filteredCls.slice(0,3).forEach(cls => {
+        const container = document.querySelector('.class-pills');
+        const Block = document.createElement('div');
+
+        Block.className = 'cls-pill';
+
+        Block.innerHTML = `
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500; cursor:default;">
+                <div style="width: 8px; height: 8px; background-color: ${cls.color}; border-radius: 50%; margin-left:6px "></div>
+                <span>${cls.name}</span>
+            </div>
+        `;
+
+        container.appendChild(Block);
+    });
+    if (filteredCls.length > 3) {
+        const container = document.querySelector('.class-pills');
+        const Block = document.createElement('div');
+
+        Block.className = 'cls-pill';
+
+        Block.innerHTML = `
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 8px; font-variation-settings: 'wght' 500; cursor:default;">
+                <span>+${filteredCls.length - 3}</span>
+            </div>
+        `;
+
+        container.appendChild(Block);
+    }
+}
 
 
 // Little code that makes the X icon work, so when clicked removes class of marker popup therefore closing it

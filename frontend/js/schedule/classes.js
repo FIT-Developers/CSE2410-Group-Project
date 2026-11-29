@@ -54,20 +54,23 @@ clsBtn.addEventListener('click', function() {
     console.log(classes);
 
 });
-function normalizeTime(value) {
-    const compact = value.trim().toLowerCase().replace(/\s+/g, '');
-    return compact.replace(/^(\d{1,2})(am|pm)$/, '$1:00$2');
-}
+
 async function addClass(name, day, start, end, loc, room, color) {
     const classData = {
     name: name,
     day: day,
-    start: normalizeTime(start),
-    end: normalizeTime(end),
+    start: start,
+    end: end,
     loc: loc,
     room: room,
     color: color
     };
+    /* Needs to be if user logged in */
+    if(true) {
+        classes.push(classData);
+        localStorage.setItem("myClasses", JSON.stringify(classes));
+
+    } else { /* Backend stuff */
     const csrfResponse = await fetch('/api/csrf');
 
     if (!csrfResponse.ok) {
@@ -84,10 +87,8 @@ async function addClass(name, day, start, end, loc, room, color) {
         },
         body: JSON.stringify(classData)
     });
-    
 
-
-
+    }
   
 }
 

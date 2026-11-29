@@ -51,7 +51,7 @@ body {
     box-shadow: 0 0 4px 2px rgba(0, 0, 0, 0.25);
     
     /* Inside content, overall padding of popup */
-    padding: 20px 26px 20px 26px; /* Top, Right, Bottom, Left */
+    padding: 16px 26px 20px 26px; /* Top, Right, Bottom, Left */
     box-sizing: border-box;
 
     /* Have it hidden off screen */
@@ -92,6 +92,9 @@ body {
     gap: 8px;
     padding: 10px 15px 10px 9px;
     font-size: 1.2rem;
+    font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400 !important;
+    font-variation-settings: "wght" 500;
     cursor: pointer;
     border-radius: 40px;
     border: 0px
@@ -105,15 +108,6 @@ body {
     object-fit: cover;
     
     border-radius: 30px;
-}
-.custom-pin.active-pin svg {
-    transform: scale(1.6);
-    transition: transform 0.2s ease-in-out;
-}
-/* Used for checking if a active exists change all non actives to be smaller and transparent */
-body:has(.custom-pin.active-pin) .custom-pin:not(.active-pin) svg {
-    opacity: 0.3;
-    transform: scale(0.8);
 }
 
 
@@ -515,10 +509,39 @@ div #container {
     transition: transform 0.2s ease-out;
 }
 
+.custom-pin.active-pin svg {
+    transform: scale(1.6);
+    transition: transform 0.2s ease-in-out;
+}
+
+/* Used for checking if a active exists change all non actives to be smaller and transparent */
+body:has(.custom-pin.active-pin) .custom-pin:not(.active-pin) svg {
+    opacity: 0.3;
+    transform: scale(0.8);
+}
+
+/* Easy way to add a outline to the svg part */
+/* Info about it at: https: //www.w3schools.com/graphics/svg_stroking.asp */
+.custom-pin svg path {
+    stroke: transparent;
+    stroke-width: 0px;
+    paint-order: stroke fill;
+    /* Helps round off the bottom tip of the teardrop */
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
 /* Target Mobile Viewports */
 @media screen and (max-width: 768px) {
     .custom-pin svg {
         transform: scale(1.1);
+    }
+}
+@media screen and (min-width: 768px) {
+    /* Do this only on desktop */
+    .custom-pin:hover svg path {
+        stroke: var(--accent-color);
+        stroke-width: 14px;
     }
 }
 
