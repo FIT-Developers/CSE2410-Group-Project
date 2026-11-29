@@ -179,7 +179,9 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
         });
 }
 
-function renderClassPills(titleData, color) {
+function renderClassPills(titleData) {
+    document.querySelectorAll('.cls-pill').forEach(el => el.remove());
+
     const classes = JSON.parse(localStorage.getItem('myClasses')) || [];
 
     if (classes == null) return;
@@ -195,14 +197,28 @@ function renderClassPills(titleData, color) {
         Block.className = 'cls-pill';
 
         Block.innerHTML = `
-            <div type="button" id="directions" class="button">
-                <img src="./assets/icons/menu-icons/navigator.svg" alt="" class="icon" id="nav">
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500;">
+                <div style="width: 8px; height: 8px; background-color: ${cls.color}; border-radius: 50%; margin-left:6px "></div>
                 <span>${cls.name}</span>
             </div>
         `;
 
         container.appendChild(Block);
     });
+    if (filteredCls.length() > 3) {
+        const container = document.querySelector('.class-pills');
+        const Block = document.createElement('div');
+
+        Block.className = 'cls-pill';
+
+        Block.innerHTML = `
+            <div class="pill" style="font-size: 16px; padding: 1px 8px 1px 1px; font-variation-settings: 'wght' 500;">
+                <span>+${filteredCls.length - 3}</span>
+            </div>
+        `;
+
+        container.appendChild(Block);
+    }
 }
 
 
