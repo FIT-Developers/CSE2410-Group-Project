@@ -102,6 +102,8 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
         document.getElementById('img-1').src = img1;
         document.getElementById('img-2').src = img2;
 
+        renderClassPills(titleData, color);
+
         // Checks
         console.log("Marker data obtained successfully at: " + marker.getLatLng());
 
@@ -182,49 +184,22 @@ function renderClassPills(titleData, color) {
 
     if (classes == null) return;
     
-    const filteredCls = classes.filter(function(cls) {
+    let filteredCls = classes.filter(function(cls) {
         return cls.loc == titleData;
-    }
+    });
 
-    filterCls.slice(0,3).forEach(id => {
-        const container = document.querySelector('class-pills');
+    filteredCls.slice(0,3).forEach(cls => {
+        const container = document.querySelector('.class-pills');
         const Block = document.createElement('div');
 
-        // Need the marker info, so just use the mapping list to obtain that from id stored, used for div styling
-        const data = markerDataMap[id];
+        Block.className = 'cls-pill';
 
-        // For each result having its routing info given
-        let dist = 0;
-        let time = 0;
-
-        // Grab that data used for time and distance away (it's only 8 operations max per search so shouldn't be slow)
-        if (currentCoords != null && graphData != null) {
-            const result = calculateRoute(currentCoords[0], currentCoords[1], data.marker.getLatLng().lat, data.marker.getLatLng().lng, graphData); 
-            dist = result.miles;
-            time = result.minutes;
-        }
-
-        Block.className = 'recents';
-
-            Block.innerHTML = `
-                <div class="icon-container" style="background-color: ${data.color};">
-                    <img src="./assets/icons/${data.icon}" alt="" class="icon" id="icon">
-                </div>
-                <div class="text">
-                    <h1>${data.titleData}</h1>
-                    <h2>${data.typeData} • ${dist} mi • ${time} min</h2>
-                </div>
-            `;
-        
-        /* Same code before */
-        Block.addEventListener('click', (e) => {
-            e.stopPropagation();
-            
-            const m = markerDataMap[id];
-            if (m) {
-                show_Popup(m.marker, m.titleData, m.typeData, m.img1, m.img2, m.web, m.color, m.icon, m.id);
-            }
-        });
+        Block.innerHTML = `
+            <div type="button" id="directions" class="button">
+                <img src="./assets/icons/menu-icons/navigator.svg" alt="" class="icon" id="nav">
+                <span>${cls.name}</span>
+            </div>
+        `;
 
         container.appendChild(Block);
     });
