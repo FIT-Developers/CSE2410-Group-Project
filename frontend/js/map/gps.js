@@ -31,18 +31,21 @@ document.querySelector('.close-nav').addEventListener('click', function() {
             routeLine = null;
         }
         removeParkingPolygon(); 
-        document.getElementById('close-nav').style.display = "none"; 
+        document.getElementById('close-nav').style.display = "none";
+        document.querySelectorAll('.custom-pin').forEach(pin => {
+        pin.classList.remove('active-pin');
+    }); 
     }
 });
 
-const intervalId = setInterval(updateData, 36000);
+const intervalId = setInterval(updateData, 3600);
 
 // ==> Grabs correct coords and location of a user (Followed by https://www.youtube.com/watch?v=4D6nJd_ORX4)
 // Watches the users position and updates it accurately and connects to better signals if possible for better accuracy *watchPosition()
 if (navigator.geolocation) {
     const watchId = navigator.geolocation.watchPosition(successLocation, errorLocation, {
         enableHighAccuracy: true,
-        timeout: 10,
+        timeout: 10000,
         maximumAge: 0
     });
 }
