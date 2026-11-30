@@ -11,7 +11,7 @@ function updateData() {
 
 function directions(){
 
-    document.getElementById('close-nav').style.display = "flex"; 
+
 
     map.on('dragstart', function(ev) {
         updatingLocation = false; 

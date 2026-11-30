@@ -245,10 +245,16 @@ document.querySelector('#website').addEventListener('click', function(){
     window.open(markerWebsite, '_blank');
 })
 
+
+
+
+
+
 // When direction button is pressed start nav -Robert (backend)
 let updatingLocation = false; 
 let navigating = false;
 document.querySelector('#directions').addEventListener('click', async function(event) {
+    document.getElementById('close-nav').style.display = "flex"; 
     console.log("navigating within markers"); 
     navigating = true; 
     updatingLocaiton = true; 
