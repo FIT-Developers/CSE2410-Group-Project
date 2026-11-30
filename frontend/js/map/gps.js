@@ -4,8 +4,42 @@
 function updateData() {
     console.log("Function executed at:", new Date().toLocaleTimeString());
   // Your update logic here
+    if(currentCoords != null && navigating == true) {
+        directions(); 
+    }
 }
-const intervalId = setInterval(updateData, 3600000);
+
+function directions(){
+
+    
+    map.on('dragstart', function(ev) {
+        updatingLocation = false; 
+    })
+    if(updatingLocation) {
+        map.flyTo(currentCoords, 19, {
+            animate: true,
+            duration: 0.5
+        });
+    }
+}
+
+document.querySelector('.close-nav').addEventListener('click', function() {
+    if (navigating) {
+        navigating = false; 
+        updatingLocation = false; 
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+        removeParkingPolygon(); 
+        document.getElementById('close-nav').style.display = "none";
+        document.querySelectorAll('.custom-pin').forEach(pin => {
+        pin.classList.remove('active-pin');
+    }); 
+    }
+});
+
+const intervalId = setInterval(updateData, 3600);
 
 // ==> Grabs correct coords and location of a user (Followed by https://www.youtube.com/watch?v=4D6nJd_ORX4)
 // Watches the users position and updates it accurately and connects to better signals if possible for better accuracy *watchPosition()
@@ -35,6 +69,15 @@ function successLocation(position) {
 
         getWeatherCode(currentCoords[0], currentCoords[1]);
         setInterval(getWeatherCode(currentCoords[0], currentCoords[1]), 1000000); // Every 16 minutes update that icon
+        console.log("Navigation status" + navigating);
+
+        while (navigating) {
+            map.flyTo(currentCoords, 19, {
+            animate: true,
+            duration: 0.5
+            });
+        }
+        
     }
 
     // Deletes Markers if there already present, to have room to create new ones
@@ -85,6 +128,8 @@ function errorLocation(error) {
 
 // Find the element and detect a click
 document.querySelector('.active-location-btn').addEventListener('click', function() {
+    updatingLocation = true; 
+    
     // If user has gps, then set the view with a animation, first this keeps the same zoom level and moves so the user is centered
     if (currentCoords) {
         map.setView(currentCoords, map.getZoom(), {

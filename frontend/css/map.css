@@ -189,6 +189,27 @@ div #container {
     width: 2rem;
     filter: var(--white-filter);
 }
+.close-nav {
+    z-index: 1002;
+    position: fixed;
+    bottom: 105px;
+    left: 20px;
+    width: 3.3rem;
+    height: 3.3rem;
+    background-color: var(--white-color);
+    border-radius: 100px;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 0 0px;
+    filter:drop-shadow(0px 3px 3px rgba(0, 0, 0, 0.3));
+    cursor: pointer; 
+}
+.close-nav .icon{
+    width: 4rem;
+
+
+}
 
 
 
@@ -647,6 +668,10 @@ img {
     }
     .active-location-btn {
         left: calc(45vw + 330px);
+        bottom: 25px;
+    }
+    .close-nav {
+        left: calc(45vw + -255px);
         bottom: 25px;
     }
 }

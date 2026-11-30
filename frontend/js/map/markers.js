@@ -34,7 +34,6 @@ function createCustomPin(bgColor, iconName, id) {
     });
 }
 
-
 const markerDataMap = {};
 let parkingPolygon = null; 
 
@@ -74,6 +73,7 @@ function marker_Popup(marker, titleData, typeData, img1, img2, web, color, icon,
 
 
 function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, id) {
+        cancelNavigation(); 
 
         // Removes all the active markers class 
         document.querySelectorAll('.custom-pin').forEach(pin => {
@@ -108,35 +108,38 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
         console.log("Marker data obtained successfully at: " + marker.getLatLng());
 
         // Do routing to find distance and time and draw a polyline on the map
-        if (currentCoords != null && graphData != null) {
-                // Routing function that returns a path, miles and minutes
-                const result = calculateRoute(currentCoords[0], currentCoords[1], marker.getLatLng().lat, marker.getLatLng().lng, graphData); 
-                // Replace elements with accurate routing info
-                document.getElementById('Distance').textContent = result.miles + " mi";
-                document.getElementById('TimeAway').textContent = result.minutes + " min";
+    if (currentCoords != null && graphData != null) {
+        // Routing function that returns a path, miles and minutes
+        const result = calculateRoute(currentCoords[0], currentCoords[1], marker.getLatLng().lat, marker.getLatLng().lng, graphData);
+        // Replace elements with accurate routing info
+        document.getElementById('Distance').textContent = result.miles + " mi";
+        document.getElementById('TimeAway').textContent = result.minutes + " min";
 
-                // Record the marker being clicked, inside here because we want miles and minutes already calculated so its easier for Search Bar recents
-                recordMarkerClick(titleData, typeData, color, icon, result.miles, result.minutes, id);
+        // Record the marker being clicked, inside here because we want miles and minutes already calculated so its easier for Search Bar recents
+        recordMarkerClick(titleData, typeData, color, icon, result.miles, result.minutes, id);
 
-                // Clear the old route line before drawing a new one
-                if (routeLine) {
-                    map.removeLayer(routeLine);
-                }
 
-                // Check if length is real and then draw the new path
-                if (result.path && result.path.length > 0) {
-                    // Info for polyline can be found: https://leafletjs.com/reference.html#polyline
-                    // result.path is a list of [lat, long]
 
-                    console.log("Successfully obtained fastest route from user to marker with " + result.path.length + " nodes.");
+            // Clear the old route line before drawing a new one
+            if (routeLine) {
+                map.removeLayer(routeLine);
+            }
 
-                    // Draw the polyline following the outputted path data
-                    routeLine = L.polyline(result.path, {
-                        color: '#B65050',
-                        weight: 6,
-                        opacity: 0.9
-                    }).addTo(map);
-                }
+            // Check if length is real and then draw the new path
+            if (result.path && result.path.length > 0) {
+                // Info for polyline can be found: https://leafletjs.com/reference.html#polyline
+                // result.path is a list of [lat, long]
+
+                console.log("Successfully obtained fastest route from user to marker with " + result.path.length + " nodes.");
+
+                // Draw the polyline following the outputted path data
+                routeLine = L.polyline(result.path, {
+                    color: '#B65050',
+                    weight: 6,
+                    opacity: 0.9
+                }).addTo(map);
+            }
+        
         // If json data fails / Graphdata and if currentCoords / player location is off then don't calculate routes
         } else {
             document.getElementById('Distance').textContent = "? mi";
@@ -246,11 +249,32 @@ document.querySelector('#website').addEventListener('click', function(){
     window.open(markerWebsite, '_blank');
 })
 
+
+
+
+
+
 // When direction button is pressed start nav -Robert (backend)
+let updatingLocation = false; 
 let navigating = false;
 document.querySelector('#directions').addEventListener('click', async function(event) {
-    // Need Code
+    document.getElementById('close-nav').style.display = "flex"; 
+    console.log("navigating within markers"); 
+    navigating = true; 
+    updatingLocaiton = true; 
+        map.flyTo(currentCoords, 19, {
+        animate: true,
+        duration: 0.5
+        });
+    console.log("Navigating status in markers" + navigating); 
+        document.getElementById('marker-popup').classList.remove('open');
+
+    document.getElementById('search-popup').classList.remove('open');
+    document.getElementById('search-bar').classList.remove('show');
+    // Removes the active markers class when exiting popup
+
 });
+
 
 // Any clicks outside on map, slide the popup down and is no longer visible
 map.on('click', () => {
@@ -285,4 +309,10 @@ function removeParkingPolygon() {
         map.removeLayer(parkingPolygon); 
         parkingPolygon = null; 
     }
+}
+
+function cancelNavigation(){
+    navigating = false; 
+    updatingLocation = false; 
+    document.getElementById('close-nav').style.display = "none"; 
 }
