@@ -458,6 +458,10 @@ div #container {
     filter: var(--accent-color-filter);
     cursor: pointer;
 }
+#cancelNavigation {
+    filter: var(--accent-color-filter);
+    cursor: pointer;
+}
 #walking {
     filter: var(--base-color-filter);
     margin-top: 0px;

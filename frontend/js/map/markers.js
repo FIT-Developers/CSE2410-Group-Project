@@ -34,7 +34,6 @@ function createCustomPin(bgColor, iconName, id) {
     });
 }
 
-
 const markerDataMap = {};
 let parkingPolygon = null; 
 
@@ -247,10 +246,25 @@ document.querySelector('#website').addEventListener('click', function(){
 })
 
 // When direction button is pressed start nav -Robert (backend)
+let updatingLocation = false; 
 let navigating = false;
 document.querySelector('#directions').addEventListener('click', async function(event) {
-    // Need Code
+    console.log("navigating within markers"); 
+    navigating = true; 
+    updatingLocaiton = true; 
+        map.flyTo(currentCoords, 19, {
+        animate: true,
+        duration: 0.5
+        });
+    console.log("Navigating status in markers" + navigating); 
+        document.getElementById('marker-popup').classList.remove('open');
+
+    document.getElementById('search-popup').classList.remove('open');
+    document.getElementById('search-bar').classList.remove('show');
+    // Removes the active markers class when exiting popup
+
 });
+
 
 // Any clicks outside on map, slide the popup down and is no longer visible
 map.on('click', () => {
