@@ -73,8 +73,7 @@ function marker_Popup(marker, titleData, typeData, img1, img2, web, color, icon,
 
 
 function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, id) {
-
-        
+        cancelNavigation(); 
 
         // Removes all the active markers class 
         document.querySelectorAll('.custom-pin').forEach(pin => {
@@ -119,7 +118,6 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
         // Record the marker being clicked, inside here because we want miles and minutes already calculated so its easier for Search Bar recents
         recordMarkerClick(titleData, typeData, color, icon, result.miles, result.minutes, id);
 
-        if (navigating == false) {
 
 
             // Clear the old route line before drawing a new one
@@ -141,7 +139,7 @@ function show_Popup(marker, titleData, typeData, img1, img2, web, color, icon, i
                     opacity: 0.9
                 }).addTo(map);
             }
-        }
+        
         // If json data fails / Graphdata and if currentCoords / player location is off then don't calculate routes
         } else {
             document.getElementById('Distance').textContent = "? mi";
@@ -311,4 +309,10 @@ function removeParkingPolygon() {
         map.removeLayer(parkingPolygon); 
         parkingPolygon = null; 
     }
+}
+
+function cancelNavigation(){
+    navigating = false; 
+    updatingLocation = false; 
+    document.getElementById('close-nav').style.display = "none"; 
 }
