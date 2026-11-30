@@ -6,10 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
@@ -40,9 +37,9 @@ public class ClassController {
         if (principal == null) {
             return ResponseEntity.status(401).build();
         }
-        String sql = "SELECT id FROM users WHERE username = ?";
+        String userLookupSQL = "SELECT id FROM users WHERE username = ?";
 
-        List<Long> userIds = jdbc.query(sql, (row, rowNumber) -> row.getLong("id"), principal.getName()
+        List<Long> userIds = jdbc.query(userLookupSQL, (row, rowNumber) -> row.getLong("id"), principal.getName()
         );
         if (userIds.isEmpty()) {
             return ResponseEntity.status(401).build();
@@ -97,6 +94,7 @@ public class ClassController {
         );
 
     }
+    @Transactional
     @GetMapping("/api/classes")
     public ResponseEntity<List<Map<String, Object>>> getClasses(
             Principal principal) {
@@ -148,4 +146,69 @@ public class ClassController {
         return ResponseEntity.ok(classes);
     }
 
-}
+    @Transactional
+    @DeleteMapping ("/api/classes/{classID}")
+    public ResponseEntity<Map<String, String>> deleteBookmark(@PathVariable String classID, Principal principal) {
+        if(principal == null) {
+            return ResponseEntity.status(401).body(
+                    Map.of("error", "user is not logged in")
+            );
+        }
+        if(classID == null) {
+            return ResponseEntity.status(401).body(
+                    Map.of("error", "classID is required")
+            );
+        }
+
+        String userLookupSQL = "SELECT id FROM users WHERE username = ?";
+
+
+        List<Long> userIds = jdbc.query(userLookupSQL, (row, rowNumber) -> row.getLong("id"), principal.getName()
+        );
+
+        if (userIds.isEmpty()) {
+            return ResponseEntity.status(401).body(
+                    Map.of("error", "User not found.")
+            );
+        }
+
+        long userId = userIds.get(0);
+
+        List<Long> ownedClasses = jdbc.query(
+                "SELECT id FROM saved_classes WHERE id = ? AND user_id = ?",
+                (row, rowNumber) -> row.getLong("id"),
+                classID,
+                userId
+        );
+
+        if (ownedClasses.isEmpty()) {
+            return ResponseEntity.status(404).body(
+                    Map.of("error", "Class not found.")
+            );
+        }
+        String deleteMeetingSql = "DELETE FROM class_meetings WHERE saved_class_id = ?";
+
+        jdbc.update(deleteMeetingSql, classID);
+
+        String deleteClassSql =
+                "DELETE FROM saved_classes WHERE id = ? AND user_id = ?";
+        jdbc.update(deleteClassSql, classID, userId);
+
+
+
+
+        return ResponseEntity.noContent().build();
+
+
+
+
+
+
+
+
+
+
+    }
+    }
+
+

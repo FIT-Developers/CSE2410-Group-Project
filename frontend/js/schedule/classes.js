@@ -7,6 +7,7 @@
 
 let classes = JSON.parse(localStorage.getItem('myClasses')) || [];
 
+
 const clsBtn = document.getElementById('cls-btn');
 clsBtn.addEventListener('click', function() {
     // Dictionary of all info, this is grabbing all input fields
@@ -51,8 +52,8 @@ clsBtn.addEventListener('click', function() {
     addClass(clsname, day, starttime, endtime, location, rmnum, color);
 
    
-    // This actually places the html blocks with that info on the correct day and times
-    renderClasses();
+    
+    
 
     // Show the list of class objects obtained
     console.log(classes);
@@ -62,22 +63,24 @@ clsBtn.addEventListener('click', function() {
 async function addClass(name, day, start, end, loc, room, color) {
     
     const loginStatus = await fetch("/api/me")
-     const classData = {
+    const classData = {
         name: name,
         day: day,
         start: start,
         end: end,
         loc: loc,
         room: room,
-        color: color
+        color: color,
+        id: null
         };
     /* Needs to be if user logged in */
-    if(!loginStatus.ok) {
-       
+    if(loginStatus === 401) {
+        
         classes.push(classData);
         localStorage.setItem("myClasses", JSON.stringify(classes));
+        
 
-    } else { /* Backend stuff */
+    } else if(loginStatus.ok){ /* Backend stuff */
     const csrfResponse = await fetch('/api/csrf');
 
     if (!csrfResponse.ok) {
@@ -94,9 +97,20 @@ async function addClass(name, day, start, end, loc, room, color) {
         },
         body: JSON.stringify(classData)
     });
-
+    if (!response.ok) {
+        throw new Error(`Could not save class: ${response.status}`);
     }
-  renderClasses();
+
+    const saved = await response.json();
+    classData.id = saved.id;
+    
+
+    }else{
+        throw new Error(`Could not check login status.`); 
+    }
+    // This actually places the html blocks with that info on the correct day and times
+    await renderClasses();
+  
 }
 
 // Simple slicing function to convert that time to minutes after midnight
@@ -207,23 +221,55 @@ if (response.ok) {
 }
 // On page load, if not, it won't show up
 renderClasses()
+async function deleteClassDB(classId) {
+    const csrfResponse = await fetch('/api/csrf');
 
+    if (!csrfResponse.ok) {
+        throw new Error('Could not prepare to delete the class.');
+    }
+
+    const csrf = await csrfResponse.json();
+    
+
+
+    const response = await fetch(`/api/classes/${classId}`, {
+        method: 'DELETE',
+        headers: {
+            [csrf.headerName]: csrf.token
+    }
+});
+    if (!response.ok) {
+    throw new Error(`Could not delete class: ${response.status}`);
+    }
+
+
+
+}
 // find the schedule area, detect a click in it
-document.getElementById('scheduleArea').addEventListener('click', (e) => {
+document.getElementById('scheduleArea').addEventListener('click', async (e) => {
     // Finds closest trash icon that was clicked
     const trashBtn = e.target.closest('.trash-btn');
     if (!trashBtn) return; // Ignore clicks that weren't on a trash icon
     e.stopPropagation(); // Prevents triggering any background clicks
    
     const index = parseInt(trashBtn.dataset.index, 10); // Turns string to decimal int
-    // Remove that specific class object from the array using that index
-    classes.splice(index, 1);
+    const classId = classes[index].id;
+    const loginStatus = await fetch("/api/me")
+    if(loginStatus === 400){
+        // Remove that specific class object from the array using that index
+        classes.splice(index, 1);
 
-    // Save updated array to localStorage and rerender
-    localStorage.setItem("myClasses", JSON.stringify(classes));
+        // Save updated array to localStorage and rerender
+        localStorage.setItem("myClasses", JSON.stringify(classes));
+    }else if(loginStatus.ok){
+        await deleteClassDB(classId);
+    }else{
+        throw new Error('Could not check login status.');
+    }
+    
     
 
-    renderClasses();
+    await renderClasses();
 });
 
 // ============================================================================================================================================================
