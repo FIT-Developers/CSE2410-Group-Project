@@ -4,20 +4,32 @@
 function updateData() {
     console.log("Function executed at:", new Date().toLocaleTimeString());
   // Your update logic here
-    if(currentCoords != null && navigating == true && updatingLocation == true) {
+    if(currentCoords != null && navigating == true) {
         directions(); 
     }
 }
 
 function directions(){
+
+    document.getElementById('close-nav').style.display = "flex"; 
+
     map.on('dragstart', function(ev) {
         updatingLocation = false; 
     })
-    map.flyTo(currentCoords, 19, {
+    if(updatingLocation) {
+        map.flyTo(currentCoords, 19, {
             animate: true,
             duration: 0.5
-            });
+        });
+    }
 }
+
+document.querySelector('.close-nav').addEventListener('click', function() {
+    if (navigating) {
+        navigating = false; 
+
+    }
+});
 
 const intervalId = setInterval(updateData, 36000);
 
