@@ -18,6 +18,7 @@ import java.sql.Statement;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
+import java.time.temporal.ChronoField;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -76,11 +77,12 @@ public class ClassController {
         String classColor = request.color().substring(1);
         DateTimeFormatter timeFormat = new DateTimeFormatterBuilder()
                 .parseCaseInsensitive()
-                .appendPattern("h:mma")
+                .appendPattern("h[:mm][ ]a")
+                .parseDefaulting(ChronoField.MINUTE_OF_HOUR, 0)
                 .toFormatter(Locale.ENGLISH);
 
-        LocalTime start = LocalTime.parse(request.start(), timeFormat);
-        LocalTime end = LocalTime.parse(request.end(), timeFormat);
+        LocalTime start = LocalTime.parse(request.start().strip(), timeFormat);
+        LocalTime end = LocalTime.parse(request.end().strip(), timeFormat);
         String dayOfWeek = switch (request.day()) {
             case "Mon" -> "Monday";
             case "Tues" -> "Tuesday";
