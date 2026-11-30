@@ -11,6 +11,7 @@ function updateData() {
 
 function directions(){
 
+    
     map.on('dragstart', function(ev) {
         updatingLocation = false; 
     })

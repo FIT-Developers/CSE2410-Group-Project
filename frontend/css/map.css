@@ -670,4 +670,8 @@ img {
         left: calc(45vw + 330px);
         bottom: 25px;
     }
+    .close-nav {
+        left: calc(45vw + -255px);
+        bottom: 25px;
+    }
 }
