@@ -47,7 +47,7 @@ form.addEventListener('submit', async function (event) {
         return;
     }
 
-    window.location.href = 'html/map.html';
+    window.location.href = '../map.html';
 } catch (error) {
     errorMessage.textContent =
         'Account created, but automatic login could not finish. Please use the login page.';

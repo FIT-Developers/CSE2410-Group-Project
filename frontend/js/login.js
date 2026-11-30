@@ -39,7 +39,7 @@ form.addEventListener('submit', async function (event) {
         return;
     }
 
-    window.location.href = 'html/map.html';
+    window.location.href = '../map.html';
 
 } catch (error) {
     
