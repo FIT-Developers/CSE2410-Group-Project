@@ -1,9 +1,11 @@
 // ============================================================================================================================================================
 // ===================================================Storing, Showing, Adding, Error Handling of Classes======================================================
 // ============================================================================================================================================================
-// Grabs the localStorage data, if none then empty array
-let classes = JSON.parse(localStorage.getItem("myClasses")) || [];
 
+
+
+
+let classes = JSON.parse(localStorage.getItem('myClasses')) || [];
 
 const clsBtn = document.getElementById('cls-btn');
 clsBtn.addEventListener('click', function() {
@@ -47,6 +49,8 @@ clsBtn.addEventListener('click', function() {
     }
     // Go to add class function which simply pushes all that data to the localStorage 
     addClass(clsname, day, starttime, endtime, location, rmnum, color);
+
+   
     // This actually places the html blocks with that info on the correct day and times
     renderClasses();
 
@@ -56,17 +60,20 @@ clsBtn.addEventListener('click', function() {
 });
 
 async function addClass(name, day, start, end, loc, room, color) {
-    const classData = {
-    name: name,
-    day: day,
-    start: start,
-    end: end,
-    loc: loc,
-    room: room,
-    color: color
-    };
+    
+    const loginStatus = await fetch("/api/me")
+     const classData = {
+        name: name,
+        day: day,
+        start: start,
+        end: end,
+        loc: loc,
+        room: room,
+        color: color
+        };
     /* Needs to be if user logged in */
-    if(true) {
+    if(!loginStatus.ok) {
+       
         classes.push(classData);
         localStorage.setItem("myClasses", JSON.stringify(classes));
 
@@ -89,7 +96,7 @@ async function addClass(name, day, start, end, loc, room, color) {
     });
 
     }
-  
+  renderClasses();
 }
 
 // Simple slicing function to convert that time to minutes after midnight
@@ -113,11 +120,31 @@ function timeToMinutes(time) {
 }
 
 // Actually implementing the html div, of the classes
-function renderClasses() {
+async function renderClasses() {
+
+    const response = await fetch('/api/classes', {
+    cache: 'no-store'
+});
+
+if (response.ok) {
+    classes = await response.json();
+} else if (response.status === 401) {
+    classes = JSON.parse(localStorage.getItem('myClasses')) || [];
+} else {
+    throw new Error(`Could not load classes: ${response.status}`);
+}
+        
+    
+    
+    
+        
+    
     // Clear existing blocks before redrawing them
     document.querySelectorAll('.class-block').forEach(el => el.remove());
 
-    const classes = JSON.parse(localStorage.getItem('myClasses')) || [];
+
+     
+    
 
     classes.forEach((cls, index) => {
         const col = document.getElementById(`${cls.day.toLowerCase()}-col`);
@@ -176,6 +203,7 @@ function renderClasses() {
 
         col.appendChild(clsBlock);
     });
+    
 }
 // On page load, if not, it won't show up
 renderClasses()
@@ -186,13 +214,15 @@ document.getElementById('scheduleArea').addEventListener('click', (e) => {
     const trashBtn = e.target.closest('.trash-btn');
     if (!trashBtn) return; // Ignore clicks that weren't on a trash icon
     e.stopPropagation(); // Prevents triggering any background clicks
-
+   
     const index = parseInt(trashBtn.dataset.index, 10); // Turns string to decimal int
     // Remove that specific class object from the array using that index
     classes.splice(index, 1);
 
     // Save updated array to localStorage and rerender
     localStorage.setItem("myClasses", JSON.stringify(classes));
+    
+
     renderClasses();
 });
 
