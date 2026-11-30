@@ -203,16 +203,12 @@ div #container {
     align-items: center;
     padding: 0 0px;
     filter:drop-shadow(0px 3px 3px rgba(0, 0, 0, 0.3));
-
-    cursor: default;
+    cursor: pointer; 
 }
 .close-nav .icon{
     width: 4rem;
 
-}
-.close-nav.active-btn{
-    display: flex; 
-    cursor: pointer; 
+
 }
 
 

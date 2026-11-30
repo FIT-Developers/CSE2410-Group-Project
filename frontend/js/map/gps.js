@@ -11,8 +11,6 @@ function updateData() {
 
 function directions(){
 
-
-
     map.on('dragstart', function(ev) {
         updatingLocation = false; 
     })
@@ -27,7 +25,13 @@ function directions(){
 document.querySelector('.close-nav').addEventListener('click', function() {
     if (navigating) {
         navigating = false; 
-
+        updatingLocation = false; 
+        if (routeLine) {
+            map.removeLayer(routeLine);
+            routeLine = null;
+        }
+        removeParkingPolygon(); 
+        document.getElementById('close-nav').style.display = "none"; 
     }
 });
 
