@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	const placeholder = document.getElementById("navbar-placeholder");
 	if (!placeholder) return;
 
-	fetch("../components/navbar.html")
+	fetch("./components/navbar.html")
 		.then(res => {
 			if (!res.ok) throw new Error("Failed to load navbar");
 			return res.text();
