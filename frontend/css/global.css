@@ -2,15 +2,13 @@
    SECTION: INFORMATION
    ========================================================================== */
 
-	/*
+/*
+Author: Michael Woodyard
+Used by: All HTML files in frontend/html/
 
-	Author: Michael Woodyard
-	Used by: All HTML files in frontend/html/
-
-	Note: Global resets, CSS variables, typography, and the shared navigation
-		  bar component live here so individual page CSS files stay clean.
-	
-	*/
+Note: Global resets, CSS variables, typography, and the shared navigation
+      bar component live here so individual page CSS files stay clean.
+*/
 
 
 /* ==========================================================================
@@ -30,7 +28,7 @@
 	--base-color: #9F9F9F;
 	--light-color: #E7E7E7;
 
-	/* --- Subsection: SVG <img> Color Filters (via codepen.io/sosuke/pen/Pjoqqp) --- */
+	/* --- Subsection: SVG <img> Color Filters --- */
 	--accent-color-filter: invert(44%) sepia(70%) saturate(494%) hue-rotate(314deg) brightness(79%) contrast(86%);
 	--base-color-filter: invert(66%) sepia(18%) saturate(8%) hue-rotate(21deg) brightness(92%) contrast(90%);
 	--light-color-filter: invert(100%) sepia(0%) saturate(2230%) hue-rotate(2deg) brightness(116%) contrast(81%);
@@ -93,8 +91,18 @@ body {
 	margin-left: auto;
 }
 
+/* --- Subsection: Logout Button Reset --- */
+#logout-btn {
+	background: none;
+	border: none;
+	font-family: inherit;
+	cursor: pointer;
+}
+
+/* --- Subsection: Shared Link & Logout Styles --- */
 #nav-ul li a,
-#nav-login-signup li a {
+#nav-login-signup li a,
+#logout-btn {
 	display: block;
 	color: #FFFFFF;
 	font-weight: 500;
@@ -106,7 +114,8 @@ body {
 }
 
 #nav-ul li a:hover,
-#nav-login-signup li a:hover {
+#nav-login-signup li a:hover,
+#logout-btn:hover {
 	background-color: rgba(255, 255, 255, 0.15);
 }
 
@@ -131,7 +140,8 @@ body {
 	}
 
 	#nav-ul li a,
-	#nav-login-signup li a {
+	#nav-login-signup li a,
+	#logout-btn {
 		padding: 12px 10px;
 		font-size: 0.85rem;
 	}
