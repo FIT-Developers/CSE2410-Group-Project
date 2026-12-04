@@ -247,7 +247,7 @@
 
 				// send credentials with csrf token header
 				// https://developer.mozilla.org/docs/Web/API/Window/fetch
-				const response = await fetch('/api/login', {
+				const response = await fetch('/api/me', {
 					method:  'POST',
 					headers: { [csrf.headerName]: csrf.token },
 					body:    data
