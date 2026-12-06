@@ -23,6 +23,7 @@ import java.util.Map;
 import java.sql.Time;
 
 @RestController
+//gets the SQL parser
 public class ClassController {
     private final JdbcTemplate jdbc;
 
@@ -30,7 +31,7 @@ public class ClassController {
         this.jdbc = jdbc;
     }
 
-
+    //api to add classes 
     @Transactional
     @PostMapping("/api/classes")
     public ResponseEntity<Map<String, Object>> addClass(@RequestBody ClassRequest request, Principal principal) {
@@ -38,7 +39,7 @@ public class ClassController {
             return ResponseEntity.status(401).build();
         }
         String userLookupSQL = "SELECT id FROM users WHERE username = ?";
-
+        //looks up user by name and returns their id
         List<Long> userIds = jdbc.query(userLookupSQL, (row, rowNumber) -> row.getLong("id"), principal.getName()
         );
         if (userIds.isEmpty()) {
@@ -47,7 +48,7 @@ public class ClassController {
 
         long userId = userIds.get(0);
         String insertClassSql = "INSERT INTO saved_classes (user_id, class_name, building_key, room_number) VALUES (?, ?, ?, ?)";
-
+        //puts the class in the database
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {
             PreparedStatement statement = connection.prepareStatement(
@@ -68,7 +69,7 @@ public class ClassController {
         if (generatedId == null) {
             throw new IllegalStateException("The class insert did not return an ID.");
         }
-
+        //inserts into class meeetings database
         long classId = generatedId.longValue();
         String insertMeetingSql = "INSERT INTO class_meetings (saved_class_id, day_of_week, start_time, end_time, class_color) VALUES (?, ?, ?, ?, ?)";
         String classColor = request.color().substring(1);
@@ -94,6 +95,7 @@ public class ClassController {
         );
 
     }
+    //returns classes from database
     @Transactional
     @GetMapping("/api/classes")
     public ResponseEntity<List<Map<String, Object>>> getClasses(
@@ -145,7 +147,7 @@ public class ClassController {
 
         return ResponseEntity.ok(classes);
     }
-
+    //deletes class from database
     @Transactional
     @DeleteMapping ("/api/classes/{classID}")
     public ResponseEntity<Map<String, String>> deleteBookmark(@PathVariable String classID, Principal principal) {

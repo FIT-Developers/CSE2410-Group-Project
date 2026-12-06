@@ -18,6 +18,7 @@ import java.util.Map;
 
 @Controller
 public class AuthController {
+    //used to get the SQL parser and password encoder
     public AuthController(JdbcTemplate jdbc, PasswordEncoder passwordEncoder) {
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
@@ -25,32 +26,33 @@ public class AuthController {
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
 
-
+    //sign up api 
     @PostMapping("/api/signup")
     public ResponseEntity<Map<String, String>> signUp(@RequestParam("username") String username, @RequestParam("password") String password) {
         username = username.strip();
-
+        //makes sure username are proper character set
         if (!username.matches("[a-zA-Z0-9_]{3,64}")) {
             return ResponseEntity.badRequest().body(
                     Map.of("error", "Use 3–64 letters, numbers, or underscores for your username.")
             );
         }
-
+        //makes sure password is long enough and no too long
         if (password.length() < 5 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             return ResponseEntity.badRequest().body(
                     Map.of("error", "Your password must have at least 5 characters")
             );
         }
-
+        //hashes password
         String passwordHash = passwordEncoder.encode(password);
 
-
+        //attempt to put sign up in database
         try {
             jdbc.update(
                     "INSERT INTO users (username, password_hash) VALUES (?, ?)",
                     username,
                     passwordHash
             );
+            //duplicate username
         } catch (DuplicateKeyException exception) {
             return ResponseEntity.status(409).body(
                     Map.of("error", "That username is already taken.")
