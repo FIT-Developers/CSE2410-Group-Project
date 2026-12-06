@@ -71,12 +71,7 @@ function successLocation(position) {
         setInterval(getWeatherCode(currentCoords[0], currentCoords[1]), 1000000); // Every 16 minutes update that icon
         console.log("Navigation status" + navigating);
 
-        while (navigating) {
-            map.flyTo(currentCoords, 19, {
-            animate: true,
-            duration: 0.5
-            });
-        }
+        
         
     }
 
