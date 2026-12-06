@@ -74,7 +74,7 @@ async function addClass(name, day, start, end, loc, room, color) {
         id: null
         };
     /* Needs to be if user logged in */
-    if(loginStatus === 401) {
+    if(loginStatus.status === 401) {
         
         classes.push(classData);
         localStorage.setItem("myClasses", JSON.stringify(classes));
@@ -105,8 +105,6 @@ async function addClass(name, day, start, end, loc, room, color) {
     classData.id = saved.id;
     
 
-    }else{
-        throw new Error(`Could not check login status.`); 
     }
     // This actually places the html blocks with that info on the correct day and times
     await renderClasses();
@@ -144,8 +142,6 @@ if (response.ok) {
     classes = await response.json();
 } else if (response.status === 401) {
     classes = JSON.parse(localStorage.getItem('myClasses')) || [];
-} else {
-    throw new Error(`Could not load classes: ${response.status}`);
 }
         
     
@@ -255,7 +251,7 @@ document.getElementById('scheduleArea').addEventListener('click', async (e) => {
     const index = parseInt(trashBtn.dataset.index, 10); // Turns string to decimal int
     const classId = classes[index].id;
     const loginStatus = await fetch("/api/me")
-    if(loginStatus === 400){
+    if(loginStatus.status === 401){
         // Remove that specific class object from the array using that index
         classes.splice(index, 1);
 
@@ -263,10 +259,7 @@ document.getElementById('scheduleArea').addEventListener('click', async (e) => {
         localStorage.setItem("myClasses", JSON.stringify(classes));
     }else if(loginStatus.ok){
         await deleteClassDB(classId);
-    }else{
-        throw new Error('Could not check login status.');
     }
-    
     
 
     await renderClasses();
