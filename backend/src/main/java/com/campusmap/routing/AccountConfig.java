@@ -17,11 +17,12 @@ import java.util.List;
 @Configuration
 public class AccountConfig
 {
+    //password encoder make using bycrypt
    @Bean
    public static PasswordEncoder passwordEncoder(){
     return new BCryptPasswordEncoder();
    }
-
+    //used to get details about a user
    @Bean
    public UserDetailsService userDetailsService(JdbcTemplate jdbc){
        String sql = "SELECT username, password_hash FROM users WHERE username = ?";

@@ -66,13 +66,14 @@ public class AuthController {
     }
 
 
-
+    //returns cross-site request forgery token
+    //used to make sure the user is on our website calling our api 
     @GetMapping("/api/csrf")
     @ResponseBody
     public CsrfToken csrf(CsrfToken token) {
         return token;
     }
-
+    //used to check if the user is logged in. Returns username
     @GetMapping("/api/me")
     public ResponseEntity<Map<String, String>> currentUser(Principal principal) {
         if (principal == null) {

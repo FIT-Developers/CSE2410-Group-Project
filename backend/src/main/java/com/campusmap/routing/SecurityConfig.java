@@ -7,7 +7,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
-
+    //makes sure every api is auth
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
