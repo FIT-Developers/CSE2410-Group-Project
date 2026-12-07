@@ -20,7 +20,11 @@ An interactive campus navigation and class scheduling web application for Florid
 - **Map Integration:** Once added, your classes appear as colored chips on their building's info card and draw walking routes to your upcoming classes on the map.
 
 
-
+## Testing Instructions
+1. There is a test branch called test-suite where all the coded tests are built. Clone that branch.
+2. Open up map.html on a live server.
+3. View the console to see the name and result of tests being run.
+4. View the frontend/js/map/map-test.js to see the code that runs the tests
 
 
 
